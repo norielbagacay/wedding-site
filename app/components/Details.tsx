@@ -2,16 +2,20 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { coupleNamesOf, weekdayOf, type Wedding } from "../content";
+import { googleCalendarUrl } from "../lib/calendar";
 import { supabaseEnv } from "../lib/supabase-env";
 import { Countdown } from "./Countdown";
 import { Divider } from "./Divider";
 import { GiftMethods } from "./GiftMethods";
-import { DinnerIcon, PinIcon, RingsIcon } from "./icons";
+import { CalendarIcon, ChevronDownIcon, DinnerIcon, PinIcon, RingsIcon } from "./icons";
 import { RsvpForm } from "./RsvpForm";
 import styles from "./Details.module.css";
 
 const LABEL = "text-sm tracking-[0.3em] text-gold-dark uppercase";
 const SCRIPT = "font-script leading-tight text-gold-dark";
+/** A gilt pill link, e.g. "View location". */
+const PILL =
+  "inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ivory/70 px-7 py-2.5 text-sm tracking-[0.25em] text-gold-dark uppercase shadow-[0_6px_16px_-10px_rgb(80_60_40/0.5)] transition-colors hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-dark";
 const EVENT_ICONS = { rings: RingsIcon, dinner: DinnerIcon };
 
 type SectionProps = {
@@ -48,7 +52,7 @@ function Section({ id, title, caps, subtitle, children }: SectionProps) {
 
 /** Everything below the hero, in the landing's ivory and gold, one flowing column. */
 export function Details({ wedding }: { wedding: Wedding }) {
-  const { date, welcome, events, attire, entourage, gifts, rsvp } = wedding;
+  const { date, welcome, events, attire, entourage, gifts, rsvp, faqs } = wedding;
   return (
     <div className={styles.details}>
       <Section id="details" title={welcome.heading}>
@@ -57,6 +61,22 @@ export function Details({ wedding }: { wedding: Wedding }) {
         <p className="mt-2 text-4xl tracking-wide">
           <time dateTime={date.iso}>{date.display}</time>
         </p>
+        <p className={`mt-10 ${LABEL}`}>Save the date</p>
+        <ul className="mt-4 flex flex-wrap justify-center gap-3">
+          <li>
+            <a href={googleCalendarUrl(wedding)} target="_blank" rel="noreferrer" className={PILL}>
+              <CalendarIcon className="size-4" />
+              Google Calendar
+            </a>
+          </li>
+          <li>
+            {/* A plain link: it's a file for the calendar app, not a page. */}
+            <a href="/calendar.ics" className={PILL}>
+              <CalendarIcon className="size-4" />
+              Apple / Outlook
+            </a>
+          </li>
+        </ul>
       </Section>
 
       <Section id="countdown" title="Counting down to forever">
@@ -95,12 +115,7 @@ export function Details({ wedding }: { wedding: Wedding }) {
               <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed tracking-[0.2em] uppercase">
                 {event.address}
               </p>
-              <a
-                href={event.mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ivory/70 px-7 py-2.5 text-sm tracking-[0.25em] text-gold-dark uppercase shadow-[0_6px_16px_-10px_rgb(80_60_40/0.5)] transition-colors hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-dark"
-              >
+              <a href={event.mapUrl} target="_blank" rel="noreferrer" className={`mt-6 ${PILL}`}>
                 <PinIcon className="size-4" />
                 View location
               </a>
@@ -181,6 +196,22 @@ export function Details({ wedding }: { wedding: Wedding }) {
           <GiftMethods methods={gifts.methods} />
         </div>
       </Section>
+
+      {faqs.length > 0 && (
+        <Section id="faq" title="Good to Know">
+          <div className="mx-auto max-w-2xl text-left">
+            {faqs.map(({ question, answer }) => (
+              <details key={question} className={styles.faq}>
+                <summary>
+                  {question}
+                  <ChevronDownIcon className="size-5 shrink-0 text-gold" />
+                </summary>
+                <p className="pb-6 text-xl leading-relaxed whitespace-pre-line">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Section id="rsvp" title="RSVP" caps subtitle={`Kindly reply by ${rsvp.by}`}>
         <RsvpForm ready={supabaseEnv() !== null} />

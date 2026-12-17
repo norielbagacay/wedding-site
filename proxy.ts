@@ -29,7 +29,17 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
 
   if (!signedIn && !onLogin) return redirect(LOGIN, request, response);
-  if (signedIn && onLogin) return redirect("/management", request, response);
+  if (signedIn && onLogin) {
+    // getClaims only checks the token's signature. The dashboard asks Supabase (getUser), which
+    // also knows if the session was ended: account removed, password changed, signed out
+    // elsewhere. Ask the same here, or the two send the browser back and forth forever.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) return redirect("/management", request, response);
+    // A stale session: clear its cookies and show the login form.
+    await supabase.auth.signOut({ scope: "local" });
+  }
   return response;
 }
 

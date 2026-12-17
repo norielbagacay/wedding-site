@@ -61,6 +61,11 @@ export function parseWedding(input: unknown): Result {
     problems.push("The ceremony start must be a time on the wedding date.");
   }
 
+  const endTime = text(root.endTime, "Celebration end time");
+  if (endTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) {
+    problems.push("The celebration end time must be a time like 22:00.");
+  }
+
   const welcome = obj(root.welcome, "Welcome");
   const rsvp = obj(root.rsvp, "RSVP");
 
@@ -76,6 +81,7 @@ export function parseWedding(input: unknown): Result {
     couple: { first: text(couple.first, "First name"), second: text(couple.second, "Second name") },
     date: { display, iso },
     startsAt,
+    endTime,
     welcome: {
       heading: text(welcome.heading, "Welcome heading"),
       message: text(welcome.message, "Welcome message"),
@@ -141,7 +147,15 @@ export function parseWedding(input: unknown): Result {
           .filter(Boolean),
       };
     }),
+    faqs: list(root.faqs, "Good to Know").map((value, i) => {
+      const faq = obj(value, `Question ${i + 1}`);
+      return {
+        question: text(faq.question, `Question ${i + 1}`),
+        answer: text(faq.answer, `The answer to question ${i + 1}`),
+      };
+    }),
   };
 
   return problems.length ? { ok: false, problems } : { ok: true, wedding };
 }
+                        

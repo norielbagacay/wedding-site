@@ -42,6 +42,16 @@ export function MusicOffIcon(props: IconProps) {
   );
 }
 
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+      <path d="M12 13.2c-.9-1-2.6-.6-2.6.8 0 1.2 1.6 2.2 2.6 2.9 1-.7 2.6-1.7 2.6-2.9 0-1.4-1.7-1.8-2.6-.8z" />
+    </Icon>
+  );
+}
+
 export function ChevronDownIcon(props: IconProps) {
   return (
     <Icon {...props}>

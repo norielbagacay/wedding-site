@@ -48,6 +48,11 @@ export type Wedding = {
   date: { display: string; iso: string };
   /** When the ceremony begins, with the venue's UTC offset; the countdown runs to this. */
   startsAt: string;
+  /**
+   * When the celebration ends, as "HH:MM" on the wedding day (earlier than the start means
+   * after midnight). Only used for the "Add to calendar" buttons.
+   */
+  endTime: string;
   welcome: { heading: string; message: string };
   rsvp: { by: string };
   hashtags: string[];
@@ -56,6 +61,8 @@ export type Wedding = {
   events: WeddingEvent[];
   attire: DressCode;
   entourage: EntourageGroup[];
+  /** "Good to Know" questions and answers; the section is hidden while this is empty. */
+  faqs: { question: string; answer: string }[];
 };
 
 export const wedding: Wedding = {
@@ -63,6 +70,7 @@ export const wedding: Wedding = {
   couple: { first: "Genesis", second: "Rosher" },
   date: { display: "May 18, 2027", iso: "2027-05-18" },
   startsAt: "2027-05-18T15:00:00+08:00",
+  endTime: "22:00",
   welcome: {
     heading: "With joyful hearts",
     message:
@@ -141,6 +149,8 @@ export const wedding: Wedding = {
       names: ["Sample Bridesmaid 1", "Sample Bridesmaid 2", "Sample Bridesmaid 3"],
     },
   ],
+  // Empty, so no sample answers reach guests; add questions at /management.
+  faqs: [],
 };
 
 export function coupleNamesOf(wedding: Wedding) {

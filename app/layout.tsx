@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Great_Vibes, Inter } from "next/font/google";
-import { coupleNamesOf } from "./content";
+import { coupleNamesOf, weekdayOf } from "./content";
 import { getWedding } from "./lib/supabase";
 import "./globals.css";
 
@@ -24,19 +24,41 @@ const sans = Inter({
   preload: false,
 });
 
+/** Titles, descriptions and previews for search engines and shared links. The preview image
+ *  itself is app/opengraph-image.tsx. */
 export async function generateMetadata(): Promise<Metadata> {
   const wedding = await getWedding();
   const coupleNames = coupleNamesOf(wedding);
+  const { first, second } = wedding.couple;
+  const venue = wedding.events[0]?.venue;
   const title = `${coupleNames} · Wedding Invitation`;
-  const description = `You're invited to celebrate the wedding of ${coupleNames} on ${wedding.date.display}.`;
+  const description =
+    `You're invited to celebrate the wedding of ${coupleNames} on ${weekdayOf(wedding)}, ` +
+    `${wedding.date.display}${venue ? ` at ${venue}` : ""}. ` +
+    "See the schedule, venues and dress code, and RSVP online.";
   return {
     metadataBase: new URL(wedding.siteUrl),
     title,
     description,
-    openGraph: { title, description, type: "website", images: ["/music-box.jpg"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/music-box.jpg"] },
+    applicationName: coupleNames,
+    authors: [{ name: first }, { name: second }],
+    keywords: [
+      coupleNames,
+      `${first} and ${second} wedding`,
+      `${first} ${second} wedding`,
+      "wedding invitation",
+      "RSVP",
+      ...wedding.hashtags,
+    ],
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+    openGraph: { title, description, url: "/", siteName: coupleNames, locale: "en_PH", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
+
+/** The cream of the invitation, for the browser bar on phones. */
+export const viewport: Viewport = { themeColor: "#f8f1e7" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

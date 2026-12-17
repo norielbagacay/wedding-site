@@ -42,3 +42,25 @@ test("anything that isn't the content object is rejected", () => {
   assert.equal(parseWedding(null).ok, false);
   assert.equal(parseWedding("hello").ok, false);
 });
+
+test("an end time that isn't HH:MM is rejected", () => {
+  const result = parseWedding({ ...wedding, endTime: "10 PM" });
+  assert.ok(!result.ok);
+  assert.match(result.problems.join(" "), /end time/);
+});
+
+test("a question without an answer is rejected, so guests never see a blank one", () => {
+  const result = parseWedding({ ...wedding, faqs: [{ question: "Are children welcome?", answer: " " }] });
+  assert.ok(!result.ok);
+  assert.match(result.problems.join(" "), /answer to question 1/);
+});
+
+test("questions and answers are trimmed and kept in order", () => {
+  const faqs = [
+    { question: " Parking? ", answer: "Yes, at the venue." },
+    { question: "Kids?", answer: "Adults only, please." },
+  ];
+  const result = parseWedding({ ...wedding, faqs });
+  assert.ok(result.ok);
+  assert.deepEqual(result.wedding.faqs.map((faq) => faq.question), ["Parking?", "Kids?"]);
+});

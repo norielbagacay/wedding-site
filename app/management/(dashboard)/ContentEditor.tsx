@@ -7,6 +7,7 @@ import {
   ChevronUp,
   CircleAlert,
   CircleCheck,
+  CircleHelp,
   Gift,
   MailOpen,
   MapPin,
@@ -67,8 +68,18 @@ const SECTIONS = [
   { id: "entourage", title: "Entourage", icon: UsersRound },
   { id: "photos", title: "Photos", icon: Camera },
   { id: "gifts", title: "Gifts", icon: Gift },
+  { id: "faq", title: "Good to Know", icon: CircleHelp },
   { id: "rsvp", title: "RSVP", icon: MailOpen },
 ] as const satisfies readonly { id: string; title: string; icon: LucideIcon }[];
+
+/** Questions guests often ask, offered as a start; each still needs an answer. */
+const COMMON_QUESTIONS = [
+  "Can I bring a plus-one?",
+  "Are children welcome?",
+  "What time should I arrive?",
+  "Is there parking at the venue?",
+  "Can I take photos during the ceremony?",
+];
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
@@ -218,6 +229,9 @@ export function ContentEditor({ initial, savedAt }: { initial: Wedding; savedAt:
             <Text label="Time zone (UTC offset)" value={start.offset}
               hint="e.g. +08:00 for the Philippines"
               onChange={(offset) => setStart(wedding.date.iso, start.time, offset)} />
+            <Text label="Celebration ends" type="time" value={wedding.endTime}
+              hint="For the Add to calendar buttons."
+              onChange={(endTime) => endTime && set("endTime", endTime)} />
           </Grid>
         </Section>
 
@@ -340,6 +354,31 @@ export function ContentEditor({ initial, savedAt }: { initial: Wedding; savedAt:
                   hint="Optional. /gifts/gcash-qr.png or an https:// link."
                   onChange={(qr) => update({ qr })} />
               </Grid>
+            )}
+          />
+        </Section>
+
+        <Section id="faq" description="Answers to questions guests often ask. Hidden on the site until you add one.">
+          {wedding.faqs.length === 0 && (
+            <Button variant="secondary" className="justify-self-start"
+              onClick={() => set("faqs", COMMON_QUESTIONS.map((question) => ({ question, answer: "" })))}>
+              <CircleHelp />
+              Start with common questions
+            </Button>
+          )}
+          <List
+            items={wedding.faqs}
+            onChange={(faqs) => set("faqs", faqs)}
+            blank={{ question: "", answer: "" }}
+            itemLabel={(faq) => faq.question || "New question"}
+            addLabel="Add question"
+            render={(faq, update) => (
+              <>
+                <Text label="Question" value={faq.question}
+                  onChange={(question) => update({ question })} />
+                <Text label="Answer" multiline value={faq.answer}
+                  onChange={(answer) => update({ answer })} />
+              </>
             )}
           />
         </Section>

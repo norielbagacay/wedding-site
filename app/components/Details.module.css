@@ -6,7 +6,8 @@
   /* Slice the artwork into a single frame around the entire details column. */
   border-style: solid;
   border-width: clamp(3.5rem, 10vw, 7rem) clamp(1.25rem, 4vw, 3rem);
-  border-image-source: url("/box/Elegant%20Gold%20Ornate%20Invitation%20Frame.png");
+  /* Imported by path so it is fingerprinted and cached for a year, like the other images. */
+  border-image-source: url("../../public/box/frame.webp");
   border-image-slice: 220 110 fill;
   border-image-repeat: stretch;
 }
@@ -69,3 +70,37 @@
 
 .cameraLink:hover { background: rgb(185 138 76 / 12%); }
 .cameraLink:focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 4px; }
+
+/* "Good to Know": a question per row; tap to show its answer. */
+.faq {
+  border-bottom: 1px solid rgb(185 138 76 / 35%);
+}
+
+.faq:first-child {
+  border-top: 1px solid rgb(185 138 76 / 35%);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding-block: 1.25rem;
+  color: var(--color-gold-dark);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 4px; }
+
+.faq summary svg {
+  transition: rotate 0.2s ease;
+}
+
+.faq[open] summary svg {
+  rotate: 180deg;
+}
