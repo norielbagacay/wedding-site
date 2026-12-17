@@ -1,6 +1,7 @@
 import { ArrowLeft, Heart, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import room from "../../../public/box/room.webp";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,7 +49,7 @@ export default async function LoginPage() {
           </div>
 
           <div className="relative hidden bg-muted md:block">
-            <Image src="/box/room.png" alt="" fill priority sizes="448px"
+            <Image src={room} alt="" fill unoptimized preload placeholder="blur"
               className="object-cover" />
           </div>
         </CardContent>

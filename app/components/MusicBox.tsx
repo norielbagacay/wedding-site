@@ -10,8 +10,8 @@ import couple from "../../public/box/couple.webp";
 import lidClosed from "../../public/box/lid-closed.webp";
 import lidOpen from "../../public/box/lid-open.webp";
 import play from "../../public/box/play.webp";
-import hero from "../../public/box/hero.png";
-import room from "../../public/box/room.png";
+import hero from "../../public/box/hero.webp";
+import room from "../../public/box/room.webp";
 
 /** The lid swings for this long, after a short press of the play button. */
 const LID_DELAY_MS = 200;
